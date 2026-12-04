@@ -82,6 +82,7 @@ namespace LabManagementSystem.Services
     public class ConsolidatedVisitReportDto
     {
         public int VisitId { get; set; }
+        public int PatientId { get; set; }
         public DateTime VisitDate { get; set; }
         public string DoctorName { get; set; } = "";
         public string Notes { get; set; } = "";
@@ -103,5 +104,8 @@ namespace LabManagementSystem.Services
 
         ConsolidatedVisitReportDto GetConsolidatedReport(int visitId);
         Task<ConsolidatedVisitReportDto> GetConsolidatedReportAsync(int visitId, CancellationToken ct = default);
+
+        ConsolidatedVisitReportDto GetCombinedReportForSelectedTests(int visitId, IEnumerable<int> selectedVisitLabIds);
+        Task<ConsolidatedVisitReportDto> GetCombinedReportForSelectedTestsAsync(int visitId, IEnumerable<int> selectedVisitLabIds, CancellationToken ct = default);
     }
 }

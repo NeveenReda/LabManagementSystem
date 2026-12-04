@@ -179,6 +179,35 @@ namespace LabManagementSystem.Services
             return Task.FromResult(BuildConsolidatedReport(db, visitId));
         }
 
+        public ConsolidatedVisitReportDto GetCombinedReportForSelectedTests(int visitId, IEnumerable<int> selectedVisitLabIds)
+        {
+            var idList = selectedVisitLabIds?.Distinct().ToList() ?? new List<int>();
+            if (idList.Count == 0)
+                throw new InvalidOperationException("يرجى تحديد تحليل واحد على الأقل لإنشاء التقرير المجمع.");
+
+            using var db = _contextFactory();
+            var fullReport = BuildConsolidatedReport(db, visitId);
+
+            // Verify patient and visit integrity: every requested VisitLabId must belong to this exact visit
+            var visitTestIds = fullReport.Tests.Select(t => t.VisitLabId).ToHashSet();
+            var invalidIds = idList.Where(id => !visitTestIds.Contains(id)).ToList();
+            if (invalidIds.Count > 0)
+            {
+                throw new InvalidOperationException("بعض التحاليل المحددة لا تنتمي إلى هذه الزيارة أو هذا المريض.");
+            }
+
+            fullReport.Tests = fullReport.Tests
+                .Where(t => idList.Contains(t.VisitLabId))
+                .ToList();
+
+            return fullReport;
+        }
+
+        public Task<ConsolidatedVisitReportDto> GetCombinedReportForSelectedTestsAsync(int visitId, IEnumerable<int> selectedVisitLabIds, CancellationToken ct = default)
+        {
+            return Task.FromResult(GetCombinedReportForSelectedTests(visitId, selectedVisitLabIds));
+        }
+
         // Optimized: Single-pass batch query (eliminating the N+1 parameter queries)
         private static ConsolidatedVisitReportDto BuildConsolidatedReport(LabContext db, int visitId)
         {
@@ -206,6 +235,7 @@ namespace LabManagementSystem.Services
             var report = new ConsolidatedVisitReportDto
             {
                 VisitId = visit.Id,
+                PatientId = visit.PatientId,
                 VisitDate = visit.VisitDate,
                 DoctorName = visit.DrName ?? "",
                 Notes = visit.Notes ?? "",

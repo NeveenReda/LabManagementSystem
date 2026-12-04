@@ -78,18 +78,18 @@ namespace LabManagementSystem.Forms
             tlpInputs.RowStyles.Add(new RowStyle(SizeType.Absolute, 45F));
 
             // Row 0: Name, Unit, IsNumeric, Order
-            var lblName = new Label { Text = "اسم الباراميتر:", AutoSize = true, Anchor = AnchorStyles.Left | AnchorStyles.Right, Font = ThemeManager.BodyBoldFont };
-            txtParamName = new TextBox { Dock = DockStyle.Fill, Font = ThemeManager.BodyFont };
+            var lblName = new Label { Text = "Parameter Name:", AutoSize = true, Anchor = AnchorStyles.Left | AnchorStyles.Right, Font = ThemeManager.BodyBoldFont };
+            txtParamName = new TextBox { Dock = DockStyle.Fill, Font = ThemeManager.BodyFont, RightToLeft = RightToLeft.No, PlaceholderText = "e.g. Hemoglobin" };
             FormStyler.StyleInput(txtParamName);
 
-            var lblUnit = new Label { Text = "الوحدة:", AutoSize = true, Anchor = AnchorStyles.Left | AnchorStyles.Right, Font = ThemeManager.BodyBoldFont };
-            txtUnit = new TextBox { Dock = DockStyle.Fill, Font = ThemeManager.BodyFont };
+            var lblUnit = new Label { Text = "Unit:", AutoSize = true, Anchor = AnchorStyles.Left | AnchorStyles.Right, Font = ThemeManager.BodyBoldFont };
+            txtUnit = new TextBox { Dock = DockStyle.Fill, Font = ThemeManager.BodyFont, RightToLeft = RightToLeft.No, PlaceholderText = "e.g. g/dL, µIU/mL" };
             FormStyler.StyleInput(txtUnit);
 
             chkIsNumeric = new CheckBox
             {
                 Name = "chkIsNumeric",
-                Text = "قيمة رقمية (Numeric)",
+                Text = "Numeric Result",
                 AutoSize = true,
                 Checked = true,
                 Font = ThemeManager.BodyBoldFont
@@ -100,7 +100,7 @@ namespace LabManagementSystem.Forms
                     UpdateParameterTypeMode(clearInactive: true);
             };
 
-            var lblOrder = new Label { Text = "الترتيب:", AutoSize = true, Anchor = AnchorStyles.Left | AnchorStyles.Right, Font = ThemeManager.BodyBoldFont };
+            var lblOrder = new Label { Text = "Order:", AutoSize = true, Anchor = AnchorStyles.Left | AnchorStyles.Right, Font = ThemeManager.BodyBoldFont };
             numOrder = new NumericUpDown
             {
                 Dock = DockStyle.Fill,
@@ -129,23 +129,23 @@ namespace LabManagementSystem.Forms
                 Padding = new Padding(0)
             };
 
-            lblMin = new Label { Name = "lblMin", Text = "الحد الأدنى:", AutoSize = true, Margin = new Padding(0, 8, 4, 0), Font = ThemeManager.BodyBoldFont };
-            txtMin = new TextBox { Name = "txtMin", Width = 85, Font = ThemeManager.BodyFont, Margin = new Padding(4), PlaceholderText = "مثال: 0" };
+            lblMin = new Label { Name = "lblMin", Text = "Min Range:", AutoSize = true, Margin = new Padding(0, 8, 4, 0), Font = ThemeManager.BodyBoldFont };
+            txtMin = new TextBox { Name = "txtMin", Width = 85, Font = ThemeManager.BodyFont, Margin = new Padding(4), RightToLeft = RightToLeft.No, PlaceholderText = "0" };
             FormStyler.StyleInput(txtMin);
 
-            lblMax = new Label { Name = "lblMax", Text = "الحد الأقصى:", AutoSize = true, Margin = new Padding(8, 8, 4, 0), Font = ThemeManager.BodyBoldFont };
-            txtMax = new TextBox { Name = "txtMax", Width = 85, Font = ThemeManager.BodyFont, Margin = new Padding(4), PlaceholderText = "مثال: 100" };
+            lblMax = new Label { Name = "lblMax", Text = "Max Range:", AutoSize = true, Margin = new Padding(8, 8, 4, 0), Font = ThemeManager.BodyBoldFont };
+            txtMax = new TextBox { Name = "txtMax", Width = 85, Font = ThemeManager.BodyFont, Margin = new Padding(4), RightToLeft = RightToLeft.No, PlaceholderText = "100" };
             FormStyler.StyleInput(txtMax);
 
-            lblNormalText = new Label { Name = "lblNormalText", Text = "القيمة الطبيعية النصية:", AutoSize = true, Margin = new Padding(8, 8, 4, 0), Font = ThemeManager.BodyBoldFont };
-            txtNormalText = new TextBox { Name = "txtNormalText", Width = 190, Font = ThemeManager.BodyFont, Margin = new Padding(4), PlaceholderText = "Negative / Normal / Positive..." };
+            lblNormalText = new Label { Name = "lblNormalText", Text = "Reference Range:", AutoSize = true, Margin = new Padding(8, 8, 4, 0), Font = ThemeManager.BodyBoldFont };
+            txtNormalText = new TextBox { Name = "txtNormalText", Width = 190, Font = ThemeManager.BodyFont, Margin = new Padding(4), RightToLeft = RightToLeft.No, PlaceholderText = "Negative / Normal / < 200..." };
             FormStyler.StyleInput(txtNormalText);
 
-            var lblGender = new Label { Name = "lblGender", Text = "النوع:", AutoSize = true, Margin = new Padding(8, 8, 4, 0), Font = ThemeManager.BodyBoldFont };
+            var lblGender = new Label { Name = "lblGender", Text = "Gender:", AutoSize = true, Margin = new Padding(8, 8, 4, 0), Font = ThemeManager.BodyBoldFont };
             cmbGender = new ComboBox { Name = "cmbGender", Width = 135, DropDownStyle = ComboBoxStyle.DropDownList, Font = ThemeManager.BodyFont, Margin = new Padding(4) };
-            cmbGender.Items.Add(new { Text = "كلا النوعين (الكل)", Value = (int?)null });
-            cmbGender.Items.Add(new { Text = "ذكور فقط (Male)", Value = (int?)1 });
-            cmbGender.Items.Add(new { Text = "إناث فقط (Female)", Value = (int?)2 });
+            cmbGender.Items.Add(new { Text = "All (Both)", Value = (int?)null });
+            cmbGender.Items.Add(new { Text = "Male Only", Value = (int?)1 });
+            cmbGender.Items.Add(new { Text = "Female Only", Value = (int?)2 });
             cmbGender.DisplayMember = "Text";
             cmbGender.ValueMember = "Value";
             cmbGender.SelectedIndex = 0;
@@ -227,7 +227,8 @@ namespace LabManagementSystem.Forms
             dgvParams = new DataGridView
             {
                 Dock = DockStyle.Fill,
-                AutoGenerateColumns = false
+                AutoGenerateColumns = false,
+                RightToLeft = RightToLeft.No
             };
             DataGridViewStyler.Apply(dgvParams);
 
@@ -235,48 +236,65 @@ namespace LabManagementSystem.Forms
             {
                 Name = "colDisplayOrder",
                 DataPropertyName = "DisplayOrder",
-                HeaderText = "الترتيب",
-                FillWeight = 10,
+                HeaderText = "Order",
+                FillWeight = 8,
                 DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
             dgvParams.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colName",
                 DataPropertyName = "Name",
-                HeaderText = "اسم الباراميتر",
-                FillWeight = 30
+                HeaderText = "Parameter Name",
+                FillWeight = 28
             });
             dgvParams.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colUnit",
                 DataPropertyName = "Unit",
-                HeaderText = "الوحدة",
-                FillWeight = 15,
+                HeaderText = "Unit",
+                FillWeight = 14,
+                DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
+            });
+            dgvParams.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colResultType",
+                DataPropertyName = "IsNumeric",
+                HeaderText = "Result Type",
+                FillWeight = 12,
                 DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
             dgvParams.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colMin",
                 DataPropertyName = "NormalRangeMin",
-                HeaderText = "الحد الأدنى",
-                FillWeight = 12,
+                HeaderText = "Min Range",
+                FillWeight = 11,
                 DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
             dgvParams.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colMax",
                 DataPropertyName = "NormalRangeMax",
-                HeaderText = "الحد الأقصى",
-                FillWeight = 12,
+                HeaderText = "Max Range",
+                FillWeight = 11,
                 DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
             dgvParams.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colNormalText",
                 DataPropertyName = "NormalText",
-                HeaderText = "المعدل الطبيعي (نصي)",
-                FillWeight = 21
+                HeaderText = "Reference Range",
+                FillWeight = 16
             });
+
+            dgvParams.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex >= 0 && dgvParams.Columns[e.ColumnIndex].Name == "colResultType" && e.Value is bool isNum)
+                {
+                    e.Value = isNum ? "Numeric" : "Text";
+                    e.FormattingApplied = true;
+                }
+            };
 
             dgvParams.SelectionChanged += DgvParams_SelectionChanged;
 
@@ -388,10 +406,12 @@ namespace LabManagementSystem.Forms
             bool isNumeric,
             string? minText,
             string? maxText,
-            string? normalText)
+            string? normalText,
+            string? unit = null)
         {
-            if (string.IsNullOrWhiteSpace(name))
-                return (false, "يرجى إدخال اسم الباراميتر.", null, null, null);
+            var englishCheck = ParameterValidationHelper.ValidateEnglishParameterFields(name, unit, normalText, isNumeric);
+            if (!englishCheck.IsValid)
+                return (false, englishCheck.ErrorMessage, null, null, null);
 
             if (!isNumeric)
             {
@@ -407,22 +427,22 @@ namespace LabManagementSystem.Forms
             if (!string.IsNullOrEmpty(minRaw))
             {
                 if (!TryParseDecimal(minRaw, out decimal minVal))
-                    return (false, "يرجى إدخال قيمة رقمية صحيحة في حقل الحد الأدنى.", null, null, null);
+                    return (false, "Please enter a valid numeric value for Min Range.\nيرجى إدخال قيمة رقمية صحيحة في حقل الحد الأدنى.", null, null, null);
                 min = minVal;
             }
 
             if (!string.IsNullOrEmpty(maxRaw))
             {
                 if (!TryParseDecimal(maxRaw, out decimal maxVal))
-                    return (false, "يرجى إدخال قيمة رقمية صحيحة في حقل الحد الأقصى.", null, null, null);
+                    return (false, "Please enter a valid numeric value for Max Range.\nيرجى إدخال قيمة رقمية صحيحة في حقل الحد الأقصى.", null, null, null);
                 max = maxVal;
             }
 
             if (!min.HasValue && !max.HasValue)
-                return (false, "يرجى إدخال الحد الأدنى أو الحد الأقصى للباراميتر الرقمي.", null, null, null);
+                return (false, "Please enter Min Range or Max Range for a numeric parameter.\nيرجى إدخال الحد الأدنى أو الحد الأقصى للباراميتر الرقمي.", null, null, null);
 
             if (min.HasValue && max.HasValue && min.Value > max.Value)
-                return (false, "الحد الأدنى يجب أن يكون أقل من أو يساوي الحد الأقصى.", null, null, null);
+                return (false, "Min Range must be less than or equal to Max Range.\nالحد الأدنى يجب أن يكون أقل من أو يساوي الحد الأقصى.", null, null, null);
 
             return (true, null, min, max, null);
         }
@@ -440,13 +460,18 @@ namespace LabManagementSystem.Forms
                 chkIsNumeric.Checked,
                 txtMin.Text,
                 txtMax.Text,
-                txtNormalText.Text);
+                txtNormalText.Text,
+                txtUnit.Text.Trim());
 
             if (!validation.IsValid)
             {
-                MessageBox.Show(validation.ErrorMessage, "بيانات ناقصة أو غير صحيحة", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                if (string.IsNullOrWhiteSpace(txtParamName.Text))
+                MessageBox.Show(validation.ErrorMessage, "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (string.IsNullOrWhiteSpace(txtParamName.Text) || ParameterValidationHelper.ContainsArabic(txtParamName.Text))
                     txtParamName.Focus();
+                else if (ParameterValidationHelper.ContainsArabic(txtUnit.Text))
+                    txtUnit.Focus();
+                else if (!chkIsNumeric.Checked && ParameterValidationHelper.ContainsArabic(txtNormalText.Text))
+                    txtNormalText.Focus();
                 else if (chkIsNumeric.Checked)
                     txtMin.Focus();
                 return;

@@ -338,14 +338,9 @@ namespace LabManagementSystem.Printing
             if (string.IsNullOrWhiteSpace(unit)) return "";
             string clean = unit.Trim();
 
-            if (clean.Equals("g/dl", StringComparison.OrdinalIgnoreCase) || clean.Equals("g/dL", StringComparison.OrdinalIgnoreCase)) return "g/dl";
-            if (clean.Equals("fl", StringComparison.OrdinalIgnoreCase) || clean.Equals("fi", StringComparison.OrdinalIgnoreCase)) return "fl";
-            if (clean.Equals("pg", StringComparison.OrdinalIgnoreCase)) return "pg";
-            if (clean.Equals("%", StringComparison.OrdinalIgnoreCase)) return "%";
-            if (clean.Contains("10^12", StringComparison.OrdinalIgnoreCase)) return "10^12/L";
-            if (clean.Contains("10^9", StringComparison.OrdinalIgnoreCase)) return "10^9/L";
-            if (clean.Contains("cells", StringComparison.OrdinalIgnoreCase) || clean.Contains("hpf", StringComparison.OrdinalIgnoreCase) || clean.Contains("h.p.f", StringComparison.OrdinalIgnoreCase))
-                return "Cells/H.P.F";
+            // Preserve exact saved English/scientific units from the database
+            if (!LabManagementSystem.Common.ParameterValidationHelper.ContainsArabic(clean))
+                return clean;
 
             return clean;
         }

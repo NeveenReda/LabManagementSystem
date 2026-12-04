@@ -1,3 +1,4 @@
+using LabManagementSystem.Common;
 using LabManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -100,7 +101,34 @@ namespace LabManagementSystem.Services
 
         public void SaveParameter(LabParameter param)
         {
+            if (param == null)
+                throw new ArgumentNullException(nameof(param));
+
+            param.Name = (param.Name ?? "").Trim();
+            param.Unit = string.IsNullOrWhiteSpace(param.Unit) ? null : param.Unit.Trim();
+            param.NormalText = string.IsNullOrWhiteSpace(param.NormalText) ? null : param.NormalText.Trim();
+
+            var validation = ParameterValidationHelper.ValidateEnglishParameterFields(
+                param.Name,
+                param.Unit,
+                param.NormalText,
+                param.IsNumeric);
+
+            if (!validation.IsValid)
+                throw new InvalidOperationException(validation.ErrorMessage);
+
             using var db = _contextFactory();
+
+            // Prevent duplicate parameter names within the same test (case-insensitive)
+            string lowerName = param.Name.ToLowerInvariant();
+            bool duplicateExists = db.LabParameters
+                .Any(p => p.LabId == param.LabId && p.Id != param.Id && p.Name.ToLower() == lowerName);
+
+            if (duplicateExists)
+            {
+                throw new InvalidOperationException($"Parameter '{param.Name}' already exists for this test.\nالباراميتر '{param.Name}' مسجل بالفعل لهذا التحليل.");
+            }
+
             // Ensure parameter category exists or default
             if (param.LabParametersCategoryId <= 0)
             {
@@ -109,7 +137,7 @@ namespace LabManagementSystem.Services
                 {
                     defaultCat = new LabParameterCategory
                     {
-                        Name = "عام",
+                        Name = "General",
                         LabId = param.LabId ?? 1
                     };
                     db.LabParameterCategories.Add(defaultCat);

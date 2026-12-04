@@ -1176,8 +1176,10 @@ namespace LabManagementSystem.Printing
 
                         foreach (var p in group)
                         {
-                            string name = LabReportEnglishHelper.NormalizeParameterName(p.ParameterName);
-                            if (!name.StartsWith("-")) name = "- " + name;
+                            string rawName = (p.ParameterName ?? "").Trim();
+                            string name = LabManagementSystem.Common.ParameterValidationHelper.ContainsArabic(rawName)
+                                ? LabReportEnglishHelper.NormalizeParameterName(rawName)
+                                : rawName;
 
                             string result = LabReportEnglishHelper.NormalizeResultValue(p.ResultValue);
                             string unit = LabReportEnglishHelper.NormalizeUnit(p.Unit);
