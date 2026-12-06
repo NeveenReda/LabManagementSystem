@@ -215,9 +215,11 @@ namespace LabManagementSystem.Forms
             }
 
             Controls.Add(flpCards);
-            pnlSelectionBar.BringToFront();
-            pnlHeader.BringToFront();
-            pnlBottom.BringToFront();
+            // WinForms docks controls in reverse Z-order (back-to-front).
+            // Send pnlHeader to back so it docks at Y=0, followed by pnlSelectionBar and pnlBottom,
+            // and bring flpCards (DockStyle.Fill) to front so it fills the remaining center area without overlap.
+            pnlHeader.SendToBack();
+            flpCards.BringToFront();
         }
 
         private Panel CreateTestCard(ConsolidatedTestDto test, int index)

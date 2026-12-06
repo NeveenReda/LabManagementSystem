@@ -411,6 +411,101 @@ namespace LabManagementSystem.Tests
             }
         }
 
+        [Fact]
+        public void Visit127_And_FrmSelectVisitTest_AllTestsVisible_NoHeaderOverlap_ShouldWork() => StaTestRunner.Run(() =>
+        {
+            var report = _reportService.GetConsolidatedReport(127);
+            Assert.Equal("20261206001", report.MedicalCode);
+            Assert.Equal(2, report.Tests.Count);
+            Assert.Contains(report.Tests, t => t.TestName.Contains("CBC", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(report.Tests, t => t.TestName.Contains("Urine", StringComparison.OrdinalIgnoreCase));
+
+            using var frm = new FrmSelectVisitTest(report);
+            frm.StartPosition = FormStartPosition.Manual;
+            frm.Location = new System.Drawing.Point(-2000, -2000);
+            frm.Show();
+            Application.DoEvents();
+
+            var flpCards = FindControlRecursive<FlowLayoutPanel>(frm);
+            Assert.NotNull(flpCards);
+
+            // flpCards must be docked below the top header and selection bar (never overlapped at Top == 0)
+            Assert.True(flpCards.Top >= 120, $"flpCards.Top ({flpCards.Top}) must be below header+selection bar.");
+
+            var checkboxes = new List<CheckBox>();
+            CollectControls(flpCards, checkboxes);
+            Assert.Equal(2, checkboxes.Count);
+
+            // Both cards must be positioned cleanly inside flpCards without negative or clipped Top
+            foreach (var chk in checkboxes)
+            {
+                var card = chk.Parent?.Parent;
+                Assert.NotNull(card);
+                Assert.True(card.Top >= 0, $"Test card Top ({card.Top}) must not be negative.");
+                Assert.True(card.Visible);
+            }
+
+            // Select All -> both CBC and Urine Analysis selected and combined PDF generates cleanly
+            frm.SetAllSelections(true);
+            var selected = frm.GetSelectedTests();
+            Assert.Equal(2, selected.Count);
+
+            var combinedDoc = new CombinedLabReportDocument(report, selected);
+            byte[] combinedBytes = combinedDoc.GeneratePdf();
+            Assert.True(combinedBytes.Length > 1000);
+
+            // Individual PDFs also work for both
+            foreach (var t in report.Tests)
+            {
+                var singleDoc = new ConsolidatedLabReportDocument(report, t);
+                Assert.True(singleDoc.GeneratePdf().Length > 1000);
+            }
+        });
+
+        [Fact]
+        public void MultiTestScenarios_1_2_5_CompleteAndIncomplete_ShouldDisplayAllAssignedTests() => StaTestRunner.Run(() =>
+        {
+            foreach (int count in new[] { 1, 2, 5 })
+            {
+                var tests = Enumerable.Range(1, count).Select(i => new ConsolidatedTestDto
+                {
+                    VisitLabId = 500 + i,
+                    LabId = i,
+                    TestName = $"Test {i}",
+                    StatusName = i % 2 == 0 ? "Completed" : "Pending",
+                    Parameters = i == 1
+                        ? new List<ParameterResultEntryDto>() // zero parameters
+                        : new List<ParameterResultEntryDto> { new() { ParameterName = $"P{i}", ResultValue = i % 2 == 0 ? "10" : "" } }
+                }).ToList();
+
+                var report = new ConsolidatedVisitReportDto
+                {
+                    VisitId = 900 + count,
+                    PatientId = 1,
+                    VisitDate = DateTime.Today,
+                    PatientName = "Test Patient",
+                    MedicalCode = $"CODE-{count}",
+                    Tests = tests
+                };
+
+                using var frm = new FrmSelectVisitTest(report);
+                frm.CreateControl();
+                frm.PerformLayout();
+                frm.SetAllSelections(true);
+
+                Assert.Equal(count, frm.GetSelectedTests().Count);
+            }
+        });
+
+        private static void CollectControls<T>(Control root, List<T> results) where T : Control
+        {
+            foreach (Control c in root.Controls)
+            {
+                if (c is T match) results.Add(match);
+                CollectControls(c, results);
+            }
+        }
+
         private static T? FindControlRecursive<T>(Control root) where T : Control
         {
             foreach (Control c in root.Controls)
